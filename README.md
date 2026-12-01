@@ -41,21 +41,36 @@ English | [Français](README.fr.md)
 
 ## Run locally
 
+Prerequisites: Git and Python 3.11+.
+
+1. Clone the repository and move into the project directory:
+
+```bash
+git clone https://github.com/maxin-dac/csv-cleaner.git
+cd csv-cleaner
+```
+
+2. Create a virtual environment, install dependencies, and start the app:
+
 On Windows PowerShell:
 
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    python -m pip install -r requirements.txt
-    streamlit run app.py
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
 On macOS or Linux:
 
-    python3 -m venv .venv
-    . .venv/bin/activate
-    python -m pip install -r requirements.txt
-    streamlit run app.py
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-Open the local URL printed by Streamlit.
+Open the local URL printed by Streamlit (by default `http://localhost:8501`).
 
 ## Docker
 
