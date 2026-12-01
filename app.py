@@ -5,7 +5,8 @@ import pandas as pd
 import streamlit as st
 from ui.theme import load_css
 from ui.nav import render_topbar
-from ui.i18n import t, format_warning
+from i18n.catalog import t
+from i18n.helpers import format_warning
 from ui.components import page_header, section, card, kv_grid, warn_box, ok_box, render_changes, md_bold_to_html, esc
 from core.models import Change, new_change_id
 from core.io import read_csv_bytes

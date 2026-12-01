@@ -165,7 +165,10 @@ def normalize_date_column(series, name: str, *, allow_epoch_excel: bool = False,
         warnings.append(WarningMessage(WARN_DATE_NONE, {"col": name}))
     blocked = False
     if total_nn > 0:
-        if resolved > 0 and fail / total_nn > fail_rate:
+        # A fail rate above the threshold blocks export even when nothing
+        # parsed: a 100% unparsable date column must block too, so the check
+        # must not be gated on resolved > 0.
+        if fail / total_nn > fail_rate:
             blocked = True
         if ambig > 0 and ambig_blocks:
             blocked = True

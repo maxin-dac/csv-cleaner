@@ -64,7 +64,9 @@ def read_csv_bytes(
     if max_rows is not None and len(df) > max_rows:
         df = df.iloc[:max_rows].copy()
         truncated = True
-    df.columns = [str(c) for c in df.columns]
+    # Strip whitespace after stringification so padded headers ("  age ") do
+    # not leak into proposals, casts and reports.
+    df.columns = [str(c).strip() for c in df.columns]
     return df, truncated, enc, delim
 
 

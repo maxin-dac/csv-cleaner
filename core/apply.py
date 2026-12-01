@@ -21,7 +21,15 @@ def _cast_column(series: pd.Series, dtype: str, thousands: str | None, decimal: 
         cleaned = series.astype(object).map(lambda v: None if is_null_like(v) else _clean_numeric(str(v), thousands, decimal))
         num = pd.to_numeric(pd.Series(cleaned, index=series.index), errors="coerce")
         if num.isna().any():
-            return num
+            # NaNs present: land on the pandas nullable integer dtype so the
+            # column really is an integer dtype (returning the float Series as-is
+            # would leave float64 while the cast ledger still claims int64).
+            try:
+                return num.astype("Int64")
+            except (TypeError, ValueError):
+                # Non-integral values slipped past the inference threshold: keep
+                # the float Series; the ledger records the actual dtype used.
+                return num
         return num.astype("int64")
     if dtype == "bool":
         def to_bool(v):
@@ -68,7 +76,12 @@ def apply_changes(df_original: pd.DataFrame, changes: list, profiles: dict):
         thou = p.numeric_thousands if p else None
         dec = p.numeric_decimal if p else None
         df[col] = _cast_column(df[col], c.after, thou, dec)
-        casts.append(f"{col}->{c.after}")
+        # Record the dtype actually produced so the ledger stays truthful
+        # (an int64 cast with NaNs lands on the nullable "Int64" dtype).
+        target = c.after
+        if target == "int64" and str(df[col].dtype) != "int64":
+            target = str(df[col].dtype)
+        casts.append(f"{col}->{target}")
         applied["type_cast"] = applied.get("type_cast", 0) + 1
 
     losers = sorted({c.row_index for c in accepted if c.kind == "dedup" and c.column is None and c.row_index is not None})

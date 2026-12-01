@@ -2,7 +2,7 @@ from __future__ import annotations
 import re
 import html
 import streamlit as st
-from ui.i18n import t
+from i18n.catalog import t
 from core.session_store import save_session
 
 

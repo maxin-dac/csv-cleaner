@@ -1,7 +1,7 @@
 from __future__ import annotations
 import html
 import streamlit as st
-from ui.i18n import t
+from i18n.catalog import t
 
 
 PAGES = [

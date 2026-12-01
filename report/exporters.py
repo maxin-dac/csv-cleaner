@@ -8,7 +8,11 @@ def _txt(value):
 
 
 def _md(value):
-    return _txt(value).replace("|", "\\|")
+    s = _txt(value)
+    s = s.replace("\\", "\\\\")  # backslashes first, before adding new ones
+    s = s.replace("\r\n", "<br>").replace("\r", "<br>").replace("\n", "<br>")
+    s = s.replace("|", "\\|")
+    return s
 
 
 def export_json(report):

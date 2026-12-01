@@ -32,7 +32,13 @@ def resolve_conflicts(changes: list):
         if len(group) == 1:
             kept.append(group[0])
             continue
-        ordered = sorted(group, key=lambda c: (PRIORITY.get(c.kind, 99), c.id))
+        # Deterministic tie-break: never let a random UUID pick the winner.
+        # Priority first, then stable content keys; the id only breaks exact
+        # duplicates (same rule/before/after), where either pick is equivalent.
+        ordered = sorted(
+            group,
+            key=lambda c: (PRIORITY.get(c.kind, 99), str(c.rule), str(c.before), str(c.after), c.id),
+        )
         winner = ordered[0]
         kept.append(winner)
         for loser in ordered[1:]:
