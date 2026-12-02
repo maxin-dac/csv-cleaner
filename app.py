@@ -223,8 +223,14 @@ def page_import() -> None:
         sep_value = sep_map[sep_label]
     up = st.file_uploader(t("imp_upload", lang), type=["csv"], key="uploader")
     if up is not None:
-        df, trunc, enc, delim = read_csv_bytes(up.getvalue(), max_rows=int(max_rows), sep=sep_value, encoding=enc_value)
-        load_df(df, up.name, trunc, enc, delim)
+        # re-ingest only on a new file or new read options: an ordinary rerun
+        # (e.g. after running the analysis) must not wipe the session
+        upload_id = getattr(up, "file_id", None) or (up.name, up.size)
+        full_id = (upload_id, int(max_rows), sep_value, enc_value)
+        if st.session_state.get("_upload_id") != full_id:
+            df, trunc, enc, delim = read_csv_bytes(up.getvalue(), max_rows=int(max_rows), sep=sep_value, encoding=enc_value)
+            load_df(df, up.name, trunc, enc, delim)
+            st.session_state["_upload_id"] = full_id
     if s.df is not None:
         meta = s.get("_meta", {})
         section(t("imp_file", lang))
@@ -263,6 +269,7 @@ def page_import() -> None:
                 s.analyzed = False
                 clean_prefixes("ovr_", "acc_", "rej_", "opt_dupkeys")
                 clear_session()
+                st.session_state["_upload_id"] = None  # let the attached file re-ingest
                 st.rerun()
         if s.analyzed:
             ok_box(t("imp_analyzed", lang))
